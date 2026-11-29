@@ -6,6 +6,6 @@
    only your own account can read or change anything.
    ============================================================ */
 window.KVM_ADMIN_CONFIG = {
-  supabaseUrl: "https://ddsqaqozwtvaoalnsjht.supabase.co/rest/v1/",
+  supabaseUrl: "https://ddsqaqozwtvaoalnsjht.supabase.co",
   supabaseAnonKey: "sb_publishable_oXE_-6fDBbsvY_LMO9QK_A_LwDKboxT",
 };
