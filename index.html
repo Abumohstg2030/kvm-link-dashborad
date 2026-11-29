@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#11141B">
+  <title>KVM Link admin</title>
+  <script>
+    (function () {
+      try {
+        var l = localStorage.getItem("kvm_admin_lang");
+        if (!l) l = (navigator.language || "").toLowerCase().indexOf("ar") === 0 ? "ar" : "en";
+        document.documentElement.lang = l;
+        document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap bar-inner">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#181C26" stroke="rgba(143,176,255,.3)"/>
+          <rect x="5" y="9" width="14" height="10" rx="2" fill="none" stroke="#8FB0FF" stroke-width="1.8"/>
+          <path d="M3.5 22h17" stroke="#8FB0FF" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="22" y="8" width="6" height="12" rx="1.8" fill="#8FB0FF"/>
+        </svg>
+        <span>KVM Link</span>
+        <small data-i18n="brand.admin"></small>
+      </div>
+      <div class="lang-toggle" role="group" data-i18n-aria="a11y.lang">
+        <button type="button" data-lang-btn="ar" aria-pressed="false">AR</button>
+        <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="signOut" hidden data-i18n="auth.signout"></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sign-in gate. There is deliberately no sign-up link. -->
+    <section class="login" id="loginView" hidden>
+      <form class="card" id="loginForm" novalidate>
+        <h1 data-i18n="auth.title"></h1>
+        <p class="sub" data-i18n="auth.sub"></p>
+        <div class="field">
+          <label for="email" data-i18n="auth.email"></label>
+          <input class="input" id="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password" data-i18n="auth.password"></label>
+          <input class="input" id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="err" id="loginErr" role="alert"></p>
+        <button class="btn btn-primary" type="submit" id="loginBtn" data-i18n="auth.signin"></button>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="wrap" id="appView" hidden>
+      <div class="tabs" role="tablist" data-i18n-aria="tabs.label">
+        <button type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview"><span data-i18n="tabs.overview"></span></button>
+        <button type="button" role="tab" id="tab-complaints" aria-selected="false" aria-controls="panel-complaints" tabindex="-1"><span data-i18n="tabs.complaints"></span> <span class="count" id="countComplaints">0</span></button>
+        <button type="button" role="tab" id="tab-suggestions" aria-selected="false" aria-controls="panel-suggestions" tabindex="-1"><span data-i18n="tabs.suggestions"></span> <span class="count" id="countSuggestions">0</span></button>
+      </div>
+
+      <div id="loadErr" class="err" role="alert"></div>
+
+      <!-- Overview -->
+      <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+        <div class="toolbar">
+          <h2 data-i18n="ov.title"></h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="refresh" data-i18n="ov.refresh"></button>
+        </div>
+        <div id="stats"></div>
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h2 data-i18n="ov.chart"></h2>
+            <div class="legend">
+              <span><i style="background:#8FB0FF"></i><span data-i18n="ov.visits"></span></span>
+              <span><i style="background:#34D399"></i><span data-i18n="ov.downloads"></span></span>
+            </div>
+          </div>
+          <div class="chart" id="chart"></div>
+        </div>
+      </div>
+
+      <!-- Complaints -->
+      <div role="tabpanel" id="panel-complaints" aria-labelledby="tab-complaints" hidden>
+        <div class="filters">
+          <input class="input" id="fSearch" type="search" data-i18n-placeholder="co.search" data-i18n-aria="co.search" autocomplete="off">
+          <select class="select" id="fStatus" data-i18n-aria="co.status">
+            <option value="all" data-i18n="f.status.all"></option>
+            <option value="pending" data-i18n="st.pending"></option>
+            <option value="viewed" data-i18n="st.viewed"></option>
+            <option value="resolved" data-i18n="st.resolved"></option>
+          </select>
+          <select class="select" id="fPlatform" data-i18n-aria="co.platform">
+            <option value="all" data-i18n="f.platform.all"></option>
+            <option value="windows" data-i18n="pf.windows"></option>
+            <option value="android" data-i18n="pf.android"></option>
+          </select>
+        </div>
+        <div class="list" id="complaintList"></div>
+      </div>
+
+      <!-- Suggestions -->
+      <div role="tabpanel" id="panel-suggestions" aria-labelledby="tab-suggestions" hidden>
+        <div class="list" id="suggestionList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="admin-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
